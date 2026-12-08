@@ -30,7 +30,26 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract source ZIP
+        run: |
+          mkdir -p source
+          unzip -q RA_Shader_Tools_Fixed_Source.zip -d source
+
+      - name: Find Android project
+        id: locate
+        run: |
+          PROJECT_DIR=$(find source -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs -r dirname)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Gradle project not found inside ZIP!"
+            find source -maxdepth 5 -type f
+            exit 1
+          fi
+
+          echo "project_dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -38,13 +57,13 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: gradle -p "${{ steps.locate.outputs.project_dir }}" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: RA-Shader-Tools-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
 
