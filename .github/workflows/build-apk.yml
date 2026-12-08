@@ -39,7 +39,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          unzip -q RA_Shader_Tools_Cyberpunk_UI_Source.zip -d extracted_source
+          unzip -oq RA_Shader_Tools_Grey_White_UI_Updated.zip -d extracted_source
 
           PROJECT_DIR=$(dirname "$(find extracted_source -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
 
