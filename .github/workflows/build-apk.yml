@@ -1,11 +1,9 @@
 
-name: Build R-A Shader APK
+name: Build R-A SHADER X LIB EDITOR PRO
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -25,31 +23,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
 
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-
-      
-        
-          
-
-      - name: Extract Android project
-        run: |
-          unzip -oq RA_Shader_Tools_Grey_White_DLSS5.zip -d extracted_source
-          echo "Extraction successful"
-
-      - name: Build debug APK
-        run: |
-          gradle -p extracted_source/RA_Shader_Tools assembleDebug
+      - name: Build APK
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RA-Shader-Tools-DLSS5
-          path: extracted_source/RA_Shader_Tools/app/build/outputs/apk/debug/app-debug.apk
+          name: RA-SHADER-X-LIB-EDITOR-PRO
+          path: app/build/outputs/apk/debug/app-debug.apk
 
-      
